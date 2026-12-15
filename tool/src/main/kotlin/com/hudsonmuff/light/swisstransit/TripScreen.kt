@@ -1,4 +1,4 @@
-package com.hudsonmuff.light.sbb
+package com.hudsonmuff.light.swisstransit
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable

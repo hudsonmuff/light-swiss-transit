@@ -1,4 +1,4 @@
-package com.hudsonmuff.light.sbb
+package com.hudsonmuff.light.swisstransit
 
 import java.time.LocalDate
 import java.time.LocalDateTime

@@ -1,4 +1,4 @@
-package com.hudsonmuff.light.sbb
+package com.hudsonmuff.light.swisstransit
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -33,17 +33,17 @@ class HomeScreen(sealedActivity: SealedLightActivity) :
     override fun Content() {
         val saved by viewModel.saved.collectAsState()
 
-        TransitScaffold(title = "SBB", onBack = null) {
+        TransitScaffold(title = "Swiss Transit", onBack = null) {
             TransitList {
-                TransitRow(
-                    primary = "Departures",
-                    secondary = "Next trains, trams and buses from a station",
-                    onClick = { pickStation(title = "Station", onPicked = ::openDepartures) },
-                )
                 TransitRow(
                     primary = "Trip",
                     secondary = "Connections from A to B",
                     onClick = { navigateTo(::TripScreen) },
+                )
+                TransitRow(
+                    primary = "Departures",
+                    secondary = "Next trains, trams and buses from a station",
+                    onClick = { pickStation(title = "Station", onPicked = ::openDepartures) },
                 )
 
                 SectionLabel("Saved")
@@ -58,7 +58,6 @@ class HomeScreen(sealedActivity: SealedLightActivity) :
                     }
                 }
 
-                TransitRow(primary = "About", onClick = { navigateTo(::AboutScreen) })
             }
         }
     }

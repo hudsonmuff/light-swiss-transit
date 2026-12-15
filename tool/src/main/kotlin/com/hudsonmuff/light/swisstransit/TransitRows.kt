@@ -1,4 +1,4 @@
-package com.hudsonmuff.light.sbb
+package com.hudsonmuff.light.swisstransit
 
 /*
  * Turning API data into the lines shown on screen. Kept free of Android/Compose

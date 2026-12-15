@@ -1,4 +1,4 @@
-package com.hudsonmuff.light.sbb
+package com.hudsonmuff.light.swisstransit
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row

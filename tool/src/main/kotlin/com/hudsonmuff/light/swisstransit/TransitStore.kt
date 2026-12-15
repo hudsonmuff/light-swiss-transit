@@ -1,4 +1,4 @@
-package com.hudsonmuff.light.sbb
+package com.hudsonmuff.light.swisstransit
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences

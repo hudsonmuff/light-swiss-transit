@@ -1,4 +1,4 @@
-package com.hudsonmuff.light.sbb
+package com.hudsonmuff.light.swisstransit
 
 import android.os.Handler
 import android.os.Looper
@@ -34,7 +34,7 @@ import com.thelightphone.sdk.ui.lightClickable
 import java.io.IOException
 
 internal const val OFFLINE_MESSAGE =
-    "Transit needs a network connection. Insert a data SIM or connect to Wi-Fi, then try again."
+    "Swiss Transit needs a network connection. Insert a data SIM or connect to Wi-Fi, then try again."
 
 /** What a screen that fetches something is showing. */
 sealed interface LoadState<out T> {
