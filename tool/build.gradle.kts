@@ -137,7 +137,15 @@ abstract class UploadToolTask : DefaultTask() {
 
     private fun localIpHost(ip: String) = "${ip.replace(".", "-")}.my.local-ip.co"
 
-    private fun baseUrl() = "https://${localIpHost(ipAddress.get())}:${port.get()}"
+    // LightOS shows http links: an IPv6 address like http://[fd4e::9f]:54448 or a name like http://lightphone-6088.local:54448
+    private fun baseUrl(): String {
+        val ip = ipAddress.get()
+        return when {
+            ip.contains(':') -> "http://[$ip]:${port.get()}"
+            ip.endsWith(".local") -> "http://$ip:${port.get()}"
+            else -> "https://${localIpHost(ip)}:${port.get()}"
+        }
+    }
 
     // The server has no idea what an "Authorization: Bearer" header is - every /api/ request
     // must instead be signed with HMAC-SHA256 over "method\npath\ntimestampMillis", keyed by the
