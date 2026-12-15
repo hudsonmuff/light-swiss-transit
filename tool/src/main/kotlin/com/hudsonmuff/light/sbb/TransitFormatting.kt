@@ -1,9 +1,12 @@
-package com.example.transit
+package com.hudsonmuff.light.sbb
 
 import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /** Swiss timetables are always shown in Swiss time, wherever the phone thinks it is. */
 val SWISS_ZONE: ZoneId = ZoneId.of("Europe/Zurich")
@@ -27,6 +30,22 @@ internal fun parseApiTime(value: String): Long? =
 
 fun clockTime(epochSeconds: Long?): String =
     epochSeconds?.let { Instant.ofEpochSecond(it).atZone(SWISS_ZONE).format(CLOCK) } ?: "--:--"
+
+private val DAY = DateTimeFormatter.ofPattern("EEE dd.MM.", Locale.ENGLISH)
+
+fun dayLabel(date: LocalDate, today: LocalDate): String = when (date) {
+    today -> "Today"
+    today.plusDays(1) -> "Tomorrow"
+    today.minusDays(1) -> "Yesterday"
+    else -> date.format(DAY)
+}
+
+fun whenLabel(after: LocalDateTime?, today: LocalDate): String =
+    if (after == null) "Now"
+    else "${dayLabel(after.toLocalDate(), today)} ${after.format(CLOCK)}"
+
+fun leavingLabel(after: LocalDateTime?, today: LocalDate): String =
+    "Leaving ${whenLabel(after, today)}"
 
 /** "+3'" in the Swiss style, or "" when on time / unknown. */
 fun delayLabel(delayMinutes: Int?): String =

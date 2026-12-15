@@ -1,4 +1,4 @@
-package com.example.transit
+package com.hudsonmuff.light.sbb
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -13,11 +13,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 class ConnectionsViewModel(
     private val from: Station,
     private val to: Station,
+    private val after: LocalDateTime? = null,
 ) : LightViewModel<Unit>() {
     private val api = TransitApi()
 
@@ -34,7 +36,7 @@ class ConnectionsViewModel(
     fun load() {
         _state.value = LoadState.Loading
         viewModelScope.launch(Dispatchers.IO) {
-            _state.value = runCatching { api.connections(from, to) }.fold(
+            _state.value = runCatching { api.connections(from, to, after) }.fold(
                 onSuccess = { LoadState.Loaded(it) },
                 onFailure = { LoadState.Failed(it.userMessage()) },
             )
@@ -68,11 +70,12 @@ class ConnectionsScreen(
     sealedActivity: SealedLightActivity,
     private val from: Station,
     private val to: Station,
+    private val after: LocalDateTime? = null,
 ) : LightScreen<Unit, ConnectionsViewModel>(sealedActivity) {
 
     override val viewModelClass = ConnectionsViewModel::class.java
 
-    override fun createViewModel() = ConnectionsViewModel(from, to)
+    override fun createViewModel() = ConnectionsViewModel(from, to, after)
 
     @Composable
     override fun Content() {
@@ -102,6 +105,7 @@ class ConnectionsScreen(
                         StatusMessage("No connections found.")
                     } else {
                         TransitList {
+                            if (after != null) SectionLabel(leavingLabel(after, LocalDate.now(SWISS_ZONE)))
                             s.data.forEach { connection ->
                                 TransitRow(
                                     primary = connection.summaryPrimary(),

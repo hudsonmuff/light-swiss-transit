@@ -1,5 +1,7 @@
-package com.example.transit
+package com.hudsonmuff.light.sbb
 
+import java.time.LocalDate
+import java.time.LocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -156,5 +158,62 @@ class TransitTest {
         assertEquals(t1439, parseApiTime("2026-12-10T14:39:00+0100"))
         assertEquals(t1439, parseApiTime("2026-12-10T14:39:00+01:00"))
         assertTrue(parseApiTime("garbage") == null)
+    }
+
+    // ---- leave-at time picker ----
+
+    // a fixed day so the tests don't depend on the real clock: Tuesday 15 Dec 2026
+    private val today = LocalDate.of(2026, 12, 15)
+    private fun at(day: Int, hour: Int, minute: Int, second: Int = 0) =
+        LocalDateTime.of(2026, 12, day, hour, minute, second)
+
+    @Test
+    fun nextQuarterHourRoundsUp() {
+        assertEquals(at(15, 17, 15), nextQuarterHour(at(15, 17, 7, 41)))   // 17:07:41 → 17:15
+        assertEquals(at(15, 17, 15), nextQuarterHour(at(15, 17, 14)))      // just before a quarter
+        assertEquals(at(15, 17, 15), nextQuarterHour(at(15, 17, 0)))       // exactly on the hour → next quarter
+        assertEquals(at(16, 0, 0), nextQuarterHour(at(15, 23, 52)))        // rolls over to tomorrow
+    }
+
+    @Test
+    fun nextQuarterHourDropsSeconds() {
+        val result = nextQuarterHour(at(15, 9, 3, 59))
+        assertEquals(0, result.second)
+        assertEquals(0, result.nano)
+    }
+
+    @Test
+    fun dayLabels() {
+        assertEquals("Today", dayLabel(today, today))
+        assertEquals("Tomorrow", dayLabel(today.plusDays(1), today))
+        assertEquals("Yesterday", dayLabel(today.minusDays(1), today))
+        assertEquals("Thu 17.12.", dayLabel(today.plusDays(2), today))
+        assertEquals("Fri 01.01.", dayLabel(LocalDate.of(2027, 1, 1), today))   // across the new year
+    }
+
+    @Test
+    fun leavingLabels() {
+        assertEquals("Leaving Now", leavingLabel(null, today))
+        assertEquals("Leaving Today 17:30", leavingLabel(at(15, 17, 30), today))
+        assertEquals("Leaving Tomorrow 07:00", leavingLabel(at(16, 7, 0), today))   // leading zero
+        assertEquals("Leaving Thu 17.12. 00:15", leavingLabel(at(17, 0, 15), today))
+    }
+
+    @Test
+    fun whenLabels() {
+        assertEquals("Now", whenLabel(null, today))
+        assertEquals("Today 17:30", whenLabel(at(15, 17, 30), today))
+        assertEquals("Thu 17.12. 07:00", whenLabel(at(17, 7, 0), today))
+    }
+
+    @Test
+    fun pickerStepsAcrossMidnight() {
+        val vm = DateTimePickerViewModel(at(15, 23, 45))
+        vm.addMinutes(15)
+        assertEquals(at(16, 0, 0), vm.value.value)       // 23:45 + 15 min → tomorrow 00:00
+        vm.addHours(-1)
+        assertEquals(at(15, 23, 0), vm.value.value)      // back over midnight → today 23:00
+        vm.addDays(1)
+        assertEquals(at(16, 23, 0), vm.value.value)      // day changes, time stays
     }
 }

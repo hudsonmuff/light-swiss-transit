@@ -1,4 +1,4 @@
-package com.example.transit
+package com.hudsonmuff.light.sbb
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -33,7 +33,7 @@ class HomeScreen(sealedActivity: SealedLightActivity) :
     override fun Content() {
         val saved by viewModel.saved.collectAsState()
 
-        TransitScaffold(title = "Transit", onBack = null) {
+        TransitScaffold(title = "SBB", onBack = null) {
             TransitList {
                 TransitRow(
                     primary = "Departures",

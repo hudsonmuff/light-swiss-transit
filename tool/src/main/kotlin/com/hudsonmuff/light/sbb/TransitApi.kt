@@ -1,4 +1,4 @@
-package com.example.transit
+package com.hudsonmuff.light.sbb
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -59,7 +59,7 @@ class TransitApi {
         from: Station,
         to: Station,
         after: LocalDateTime? = null,
-        limit: Int = 6,
+        limit: Int = 5,
     ): List<Connection> {
         val response = client.get("$API_BASE/connections") {
             parameter("from", from.id)

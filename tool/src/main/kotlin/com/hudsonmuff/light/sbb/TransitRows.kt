@@ -1,4 +1,4 @@
-package com.example.transit
+package com.hudsonmuff.light.sbb
 
 /*
  * Turning API data into the lines shown on screen. Kept free of Android/Compose

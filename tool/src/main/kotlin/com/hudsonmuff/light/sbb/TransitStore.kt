@@ -1,4 +1,4 @@
-package com.example.transit
+package com.hudsonmuff.light.sbb
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences

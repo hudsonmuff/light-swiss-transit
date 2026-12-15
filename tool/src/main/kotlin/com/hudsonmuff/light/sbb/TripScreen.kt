@@ -1,4 +1,4 @@
-package com.example.transit
+package com.hudsonmuff.light.sbb
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -18,6 +18,8 @@ import com.thelightphone.sdk.ui.lightClickable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.LocalDateTime
 
 class TripViewModel(private val store: TransitStore) : LightViewModel<Unit>() {
     private val _from = MutableStateFlow<Station?>(null)
@@ -25,6 +27,9 @@ class TripViewModel(private val store: TransitStore) : LightViewModel<Unit>() {
 
     private val _to = MutableStateFlow<Station?>(null)
     val to: StateFlow<Station?> = _to
+
+    private val _after = MutableStateFlow<LocalDateTime?>(null)
+    val after: StateFlow<LocalDateTime?> = _after
 
     init {
         // start from the last trip searched, which is usually the commute
@@ -43,6 +48,14 @@ class TripViewModel(private val store: TransitStore) : LightViewModel<Unit>() {
     fun setTo(station: Station) {
         _to.value = station
         persist()
+    }
+
+    fun setAfter(localDateTime: LocalDateTime) {
+        _after.value = localDateTime
+    }
+
+    fun clearAfter() {
+        _after.value = null
     }
 
     fun swap() {
@@ -69,6 +82,7 @@ class TripScreen(sealedActivity: SealedLightActivity) :
     override fun Content() {
         val from by viewModel.from.collectAsState()
         val to by viewModel.to.collectAsState()
+        val after by viewModel.after.collectAsState()
         val canSearch = from != null && to != null && from?.id != to?.id
 
         TransitScaffold(
@@ -81,7 +95,8 @@ class TripScreen(sealedActivity: SealedLightActivity) :
                     onClick = {
                         val a = from
                         val b = to
-                        if (a != null && b != null) navigateTo({ ConnectionsScreen(it, a, b) })
+                        val c = after
+                        if (a != null && b != null) navigateTo({ ConnectionsScreen(it, a, b, c) })
                     },
                 ),
             ),
@@ -111,11 +126,23 @@ class TripScreen(sealedActivity: SealedLightActivity) :
                         .padding(bottom = 1f.gridUnitsAsDp()),
                 )
             }
-            LightText(
-                text = "Leaving now",
-                variant = LightTextVariant.Detail,
-                lighten = true,
+            LightTextField(
+                label = "When:",
+                value = whenLabel(after, LocalDate.now(SWISS_ZONE)),
+                placeholder = "",
+                onClick = { navigateTo({ DateTimePickerScreen(it, after) }) { picked -> viewModel.setAfter(picked) } },
+                modifier = fieldSpacing,
             )
+            if (after != null) {
+                LightText(
+                    text = "Leave now",
+                    variant = LightTextVariant.Copy,
+                    underline = true,
+                    modifier = Modifier
+                        .lightClickable(onClick = viewModel::clearAfter)
+                        .padding(bottom = 1f.gridUnitsAsDp()),
+                )
+            }
         }
     }
 }

@@ -1,4 +1,4 @@
-package com.example.transit
+package com.hudsonmuff.light.sbb
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable

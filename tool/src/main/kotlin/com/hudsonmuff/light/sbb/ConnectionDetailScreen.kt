@@ -1,4 +1,4 @@
-package com.example.transit
+package com.hudsonmuff.light.sbb
 
 import androidx.compose.runtime.Composable
 import com.thelightphone.sdk.SealedLightActivity
